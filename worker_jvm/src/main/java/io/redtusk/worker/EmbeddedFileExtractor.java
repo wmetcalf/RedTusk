@@ -122,7 +122,7 @@ public final class EmbeddedFileExtractor {
         AtomicLong extractedBytesTotal = new AtomicLong(0);
         context.set(EmbeddedDocumentExtractor.class,
                 new SavingExtractor(parser, embDir, maxDepth, maxFiles, enableThumbnails,
-                        fileCount, extractedBytesTotal, hashes));
+                        fileCount, extractedBytesTotal, hashes, ""));
         context.set(Parser.class, parser);
         // OCR already ran in the first pass (ParserRunner). Skip it here to avoid
         // running Tesseract a second time on every file in the extraction pass.
@@ -432,62 +432,16 @@ public final class EmbeddedFileExtractor {
             if (name == null || name.isEmpty()) return null;
             rel = name;
         }
-        Path result = root;
-        boolean lossy = false;
-        String[] parts = rel.split("/");
-        for (int idx = 0; idx < parts.length; idx++) {
-            String original = parts[idx];
-            String part = original.replaceAll("[^a-zA-Z0-9._+\\- ]", "_").trim();
-            if (part.isEmpty() || part.equals(".") || part.equals("..")) part = "_";
-            // Sanitization is lossy when it changed the component — distinct
-            // raw names (e.g. "résumé.doc" vs "resume_.doc", or "a/b" vs "a_b")
-            // can collapse to the same sanitized path and silently overwrite
-            // each other's saved bytes, desyncing hashes/forensics. When the
-            // LAST (filename) component was altered, disambiguate it with a
-            // short, deterministic hash of the original relative path so the
-            // mapping is stable across Pass-1 and Pass-2 for the same entry.
-            if (!part.equals(original)) {
-                lossy = true;
-            }
-            if (lossy && idx == parts.length - 1) {
-                part = disambiguate(part, rel);
-            }
-            result = result.resolve(part);
-        }
-        if (!result.normalize().startsWith(root.normalize())) return null;
-        return result;
-    }
-
-    /**
-     * Append a short hash of the entry's original relative path to a sanitized
-     * filename component so two distinct entries whose names sanitize to the
-     * same string land at distinct paths. Deterministic per entry, so Pass-1 and
-     * Pass-2 compute the same disambiguated path for the same entry. The hash is
-     * inserted before the file extension to keep the suffix recognizable.
-     */
-    private static String disambiguate(String sanitized, String originalRel) {
-        String tag = shortHash(originalRel);
-        int dot = sanitized.lastIndexOf('.');
-        if (dot > 0) {
-            return sanitized.substring(0, dot) + "_" + tag + sanitized.substring(dot);
-        }
-        return sanitized + "_" + tag;
-    }
-
-    /** First 8 hex chars of SHA-256(s); falls back to hashCode hex if unavailable. */
-    private static String shortHash(String s) {
+        // Resource names are provenance, not filesystem structure. A container
+        // named nested.rar and its child nested.rar/hello.txt must both be files.
+        // Stable hashed directories also bound hostile name lengths and prevent
+        // lossy Unicode sanitization from overwriting another resource.
         try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] d = md.digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            // 8 bytes (64-bit) of the digest. A 32-bit prefix lets a document
-            // with tens of thousands of lossy-sanitized embed names hit a
-            // birthday collision and silently overwrite an extracted artifact;
-            // 64 bits pushes that threshold beyond any realistic document.
-            StringBuilder sb = new StringBuilder(16);
-            for (int i = 0; i < 8; i++) sb.append(String.format("%02x", d[i]));
-            return sb.toString();
-        } catch (Exception e) {
-            return Integer.toHexString(s.hashCode());
+            String digest = hex(MessageDigest.getInstance("SHA-256")
+                .digest(rel.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            return root.resolve("objects").resolve(digest).resolve("content");
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is required", impossible);
         }
     }
 
@@ -519,6 +473,7 @@ public final class EmbeddedFileExtractor {
 
     private static final class SavingExtractor implements EmbeddedDocumentExtractor {
 
+        private final String parentPath;
         private final AutoDetectParser parser;
         private final Path root;
         private final int maxDepth;
@@ -532,7 +487,8 @@ public final class EmbeddedFileExtractor {
         SavingExtractor(AutoDetectParser parser, Path root, int maxDepth,
                         int maxFiles, boolean enableThumbnails,
                         AtomicInteger fileCount, AtomicLong extractedBytesTotal,
-                        Map<String, FileHashes> hashes) {
+                        Map<String, FileHashes> hashes, String parentPath) {
+            this.parentPath = parentPath;
             this.parser              = parser;
             this.root                = root;
             this.maxDepth            = maxDepth;
@@ -556,6 +512,16 @@ public final class EmbeddedFileExtractor {
                 throws SAXException, IOException {
 
             if (fileCount.get() >= maxFiles) return;
+            String declared = metadata.get(TikaCoreProperties.EMBEDDED_RESOURCE_PATH);
+            if (declared == null || declared.isBlank()) {
+                String name = metadata.get(TikaCoreProperties.RESOURCE_NAME_KEY);
+                if (name == null || name.isBlank()) return;
+                declared = parentPath + "/" + name.replaceFirst("^/+", "");
+            } else if (!parentPath.isEmpty() && !declared.startsWith(parentPath + "/")) {
+                declared = parentPath + "/" + declared.replaceFirst("^/+", "");
+            }
+            metadata.set(TikaCoreProperties.EMBEDDED_RESOURCE_PATH, declared);
+            if (countSlashes(declared) > maxDepth) return;
             // Aggregate extracted-bytes budget — abort further extraction once a
             // zip/embed bomb has already amplified past the cap.
             if (extractedBytesTotal.get() >= MAX_EXTRACTED_BUDGET_BYTES) {
@@ -670,8 +636,11 @@ public final class EmbeddedFileExtractor {
                 ParserRunner.hardenXmlParsing(nested);
                 nested.set(EmbeddedDocumentExtractor.class,
                         new SavingExtractor(parser, root, maxDepth, maxFiles, enableThumbnails,
-                                fileCount, extractedBytesTotal, hashes));
+                                fileCount, extractedBytesTotal, hashes, hashKey));
                 nested.set(Parser.class, parser);
+                nested.set(JobDescriptor.LimitsDescriptor.class,
+                    new JobDescriptor.LimitsDescriptor(maxDepth, Math.max(1, maxFiles - fileCount.get()),
+                        Math.max(1, MAX_EXTRACTED_BUDGET_BYTES - extractedBytesTotal.get()), 30));
                 TesseractOCRConfig noOcr = new TesseractOCRConfig();
                 noOcr.setSkipOcr(true);
                 nested.set(TesseractOCRConfig.class, noOcr);
