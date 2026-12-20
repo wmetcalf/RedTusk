@@ -13,8 +13,8 @@
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <tika.version>4.0.0-SNAPSHOT</tika.version>
-    <jackson.version>2.18.3</jackson.version>
+    <tika.version>4.4.0-SNAPSHOT</tika.version>
+    <jackson.version>2.23.0</jackson.version>
     <junit.version>5.11.4</junit.version>
     <!-- Escape hatch for the pinned-Tika guard below; see the enforcer comment. -->
     <redtusk.allowHostTika>false</redtusk.allowHostTika>

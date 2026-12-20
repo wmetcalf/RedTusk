@@ -1,5 +1,6 @@
 package io.redtusk.worker;
 
+import org.apache.tika.metadata.HttpHeaders;
 import org.apache.tika.extractor.EmbeddedDocumentExtractor;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
@@ -110,7 +111,7 @@ final class Pass1ImageCapture implements EmbeddedDocumentExtractor {
     }
 
     @Override
-    public boolean shouldParseEmbedded(Metadata metadata) {
+    public boolean shouldParseEmbedded(Metadata metadata, ParseContext context) {
         return true;
     }
 
@@ -233,7 +234,7 @@ final class Pass1ImageCapture implements EmbeddedDocumentExtractor {
 
         // Verify it really was an image (detection may have refined or rejected
         // our initial guess) before retaining the buffer.
-        String ct = metadata.get(Metadata.CONTENT_TYPE);
+        String ct = metadata.get(HttpHeaders.CONTENT_TYPE);
         if (ct != null) {
             int semi = ct.indexOf(';');
             if (semi >= 0) ct = ct.substring(0, semi).trim();
@@ -345,7 +346,7 @@ final class Pass1ImageCapture implements EmbeddedDocumentExtractor {
      * for container formats.
      */
     private static boolean likelyImage(Metadata m) {
-        String ct = m.get(Metadata.CONTENT_TYPE);
+        String ct = m.get(HttpHeaders.CONTENT_TYPE);
         if (ct != null) {
             int semi = ct.indexOf(';');
             if (semi >= 0) ct = ct.substring(0, semi).trim();

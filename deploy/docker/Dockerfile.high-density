@@ -28,7 +28,7 @@ RUN cmake -S /src/zxing-cpp -B /build/zxing \
     && cmake --build /build/zxing -j$(nproc) \
     && find /build/zxing -name "ZXingReader" -type f | head -1
 
-# ── Stage 0-b: Build wmetcalf/tika 4.0.0-SNAPSHOT fork ───────────────────────
+# ── Stage 0-b: Build wmetcalf/tika 4.4.0-SNAPSHOT fork ───────────────────────
 FROM eclipse-temurin:25-jdk-jammy AS tika-build
 
 ARG MAVEN_VERSION=3.9.16
@@ -44,16 +44,9 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends \
     && rm -f /tmp/maven.tar.gz /tmp/maven.tar.gz.sha512 \
     && ln -sf /opt/apache-maven-${MAVEN_VERSION}/bin/mvn /usr/local/bin/mvn
 
-# Durable pin: `4.0-upstream-office-links` tip after the 200-commit upstream sync
-# (wmetcalf/tika #7) + audit-hardening PRs (#8/#9/#10) + inventory regen (#11)
-# + the OCR downscale fix (#48) merged. Validated end-to-end through the RedTusk
-# worker; inventory CI green on the branch.
-# Bumped 2026-11-18 to 99deda72bb: 1ed7b37 + "fix(archives): retain caller context for embedded
-# extractors" (wmetcalf/tika fix/archive-caller-context-on-pin). Replaces the git-apply'd
-# tika-archive-extractor-context.patch, which the pin gate rightly rejects. Until that branch is
-# merged into 4.0-upstream-office-links, the commit is reachable only through it (the clone below
-# fetches all heads, so the checkout works either way).
-ARG TIKA_FORK_SHA=af39b2d88a4c108858b1f1d8317c681f96143b23
+# Apache Tika 4.4 development line plus RedTusk parser and extraction extensions.
+# Clone all fork heads so the immutable sync commit is available before branch merge.
+ARG TIKA_FORK_SHA=09ea66136eaf43670f03f615ee37d050779a6e90
 RUN git clone \
         --branch 4.0-upstream-office-links \
         https://github.com/wmetcalf/tika.git \
@@ -84,7 +77,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -f /tmp/maven.tar.gz /tmp/maven.tar.gz.sha512 \
     && ln -sf /opt/apache-maven-${MAVEN_VERSION}/bin/mvn /usr/local/bin/mvn
 
-# Import Tika 4.0.0-SNAPSHOT JARs from the fork build
+# Import Tika 4.4.0-SNAPSHOT JARs from the fork build
 COPY --from=tika-build /root/.m2/repository/org/apache/tika \
                        /root/.m2/repository/org/apache/tika
 

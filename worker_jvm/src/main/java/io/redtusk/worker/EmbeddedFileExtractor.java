@@ -1,5 +1,6 @@
 package io.redtusk.worker;
 
+import org.apache.tika.metadata.HttpHeaders;
 import org.apache.tika.extractor.EmbeddedDocumentExtractor;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
@@ -636,7 +637,7 @@ public final class EmbeddedFileExtractor {
         }
 
         @Override
-        public boolean shouldParseEmbedded(Metadata metadata) {
+        public boolean shouldParseEmbedded(Metadata metadata, ParseContext context) {
             if (fileCount.get() >= maxFiles) {
                 countSkipped.incrementAndGet();
                 return false;
@@ -763,7 +764,7 @@ public final class EmbeddedFileExtractor {
                                  ? rname : outFile.getFileName().toString());
             }
             boolean thumb = false;
-            String ct = metadata.get(Metadata.CONTENT_TYPE);
+            String ct = metadata.get(HttpHeaders.CONTENT_TYPE);
 
             // Re-detect content type from raw bytes only (no filename hint).
             // Passing the resource name would let NameDetector override magic=octet-stream

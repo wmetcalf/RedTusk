@@ -84,7 +84,7 @@ class Rar5ParserTest {
         var context = new org.apache.tika.parser.ParseContext();
         var count = new java.util.concurrent.atomic.AtomicInteger();
         context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return true; }
+            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return true; }
             public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                 org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml) {
                 count.incrementAndGet();
@@ -131,7 +131,7 @@ class Rar5ParserTest {
             org.apache.tika.metadata.Metadata root) throws Exception {
         var context = new org.apache.tika.parser.ParseContext();
         context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return true; }
+            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return true; }
             public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                 org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml)
                     throws java.io.IOException {
@@ -202,7 +202,7 @@ class Rar5ParserTest {
         var seen = new java.util.ArrayList<String>();
         var context = new org.apache.tika.parser.ParseContext();
         context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return seen.isEmpty(); }
+            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return seen.isEmpty(); }
             public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                 org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml) {
                 seen.add(metadata.get(org.apache.tika.metadata.TikaCoreProperties.RESOURCE_NAME_KEY));
@@ -246,7 +246,7 @@ class Rar5ParserTest {
             throws Exception {
         var context = new org.apache.tika.parser.ParseContext();
         context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return true; }
+            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return true; }
             public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                 org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml)
                     throws java.io.IOException {
@@ -284,7 +284,7 @@ class Rar5ParserTest {
         var context = new org.apache.tika.parser.ParseContext();
         var spooled = new java.util.ArrayList<Long>();
         context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return true; }
+            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return true; }
             public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                 org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml)
                     throws java.io.IOException {
@@ -318,7 +318,7 @@ class Rar5ParserTest {
         Path decoder = fakeDecoder("Path = a.txt\\nSize = 3\\nPacked Size = 3\\nFolder = -\\nCRC = 352441C2\\n", "abc", "exit 9");
         var context = new org.apache.tika.parser.ParseContext();
         context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return true; }
+            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return true; }
             public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                 org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml) {
                 try { Thread.sleep(1500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
@@ -359,7 +359,7 @@ class Rar5ParserTest {
         var seen = new java.util.ArrayList<String>();
         var context = new org.apache.tika.parser.ParseContext();
         context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return true; }
+            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return true; }
             public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                 org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml) {
                 seen.add(metadata.get(org.apache.tika.metadata.TikaCoreProperties.RESOURCE_NAME_KEY));
@@ -381,7 +381,7 @@ class Rar5ParserTest {
         var seen = new java.util.LinkedHashMap<String, String>();
         var context = new org.apache.tika.parser.ParseContext();
         context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return true; }
+            public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return true; }
             public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                 org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml)
                     throws java.io.IOException {
@@ -407,7 +407,7 @@ class Rar5ParserTest {
                 var seen = new java.util.LinkedHashMap<String, String>();
                 var context = new org.apache.tika.parser.ParseContext();
                 context.set(org.apache.tika.extractor.EmbeddedDocumentExtractor.class, new org.apache.tika.extractor.EmbeddedDocumentExtractor() {
-                    public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata) { return true; }
+                    public boolean shouldParseEmbedded(org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext context) { return true; }
                     public void parseEmbedded(org.apache.tika.io.TikaInputStream stream, org.xml.sax.ContentHandler handler,
                         org.apache.tika.metadata.Metadata metadata, org.apache.tika.parser.ParseContext ctx, boolean outputHtml)
                             throws java.io.IOException {

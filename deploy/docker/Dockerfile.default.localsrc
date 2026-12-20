@@ -26,7 +26,7 @@ RUN cmake -S /src/zxing-cpp -B /build/zxing \
     && find /build/zxing -name "ZXingReader" -type f | head -1
 # Static binary — no runtime libZXing.so dependency
 
-# ── Stage 0-b: Build wmetcalf/tika 4.0.0-SNAPSHOT fork ───────────────────────
+# ── Stage 0-b: Build wmetcalf/tika 4.4.0-SNAPSHOT fork ───────────────────────
 FROM eclipse-temurin:25-jdk-jammy AS tika-build
 
 # Tika 4.x requires Maven >= 3.9; the apt package on jammy is 3.6.3.
@@ -137,7 +137,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -f /tmp/maven.tar.gz /tmp/maven.tar.gz.sha512 \
     && ln -sf /opt/apache-maven-${MAVEN_VERSION}/bin/mvn /usr/local/bin/mvn
 
-# Import Tika 4.0.0-SNAPSHOT JARs from the fork build
+# Import Tika 4.4.0-SNAPSHOT JARs from the fork build
 COPY --from=tika-build /root/.m2/repository/org/apache/tika \
                        /root/.m2/repository/org/apache/tika
 

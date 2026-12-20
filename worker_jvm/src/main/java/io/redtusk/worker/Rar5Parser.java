@@ -203,8 +203,8 @@ final class Rar5Parser implements Parser {
                                 XHTMLContentHandler xhtml, ParseContext context) throws IOException, SAXException {
         Metadata child = new Metadata();
         child.set(TikaCoreProperties.RESOURCE_NAME_KEY, member.path());
-        child.set(Metadata.CONTENT_LENGTH, Long.toString(member.size()));
-        if (!extractor.shouldParseEmbedded(child)) return;
+        child.set(org.apache.tika.metadata.HttpHeaders.CONTENT_LENGTH, Long.toString(member.size()));
+        if (!extractor.shouldParseEmbedded(child, context)) return;
         try (TikaInputStream stream = TikaInputStream.get(bytes)) {
             extractor.parseEmbedded(stream, xhtml, child, context, true);
         }
@@ -292,8 +292,8 @@ final class Rar5Parser implements Parser {
             if (member.skip()) continue;
             Metadata probe = new Metadata();
             probe.set(TikaCoreProperties.RESOURCE_NAME_KEY, member.path());
-            probe.set(Metadata.CONTENT_LENGTH, Long.toString(member.size()));
-            if (!extractor.shouldParseEmbedded(probe)) continue;
+            probe.set(org.apache.tika.metadata.HttpHeaders.CONTENT_LENGTH, Long.toString(member.size()));
+            if (!extractor.shouldParseEmbedded(probe, context)) continue;
             byte[] bytes = decodeMember(path, member, deadline);
             try (TikaInputStream stream = TikaInputStream.get(bytes)) {
                 extractor.parseEmbedded(stream, xhtml, probe, context, true);
