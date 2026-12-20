@@ -463,7 +463,7 @@ public final class Main {
      * Returns an updated ParseResult with hasThumbnail=true on the root entry on success.
      * All failures are non-fatal.
      */
-    private static ParseResult tryGenerateRootThumbnail(ParseResult result, File inputFile, Path outDir) {
+    static ParseResult tryGenerateRootThumbnail(ParseResult result, File inputFile, Path outDir) {
         if (result.entries().isEmpty()) return result;
 
         // Find the root entry index
@@ -493,7 +493,21 @@ public final class Main {
             byte[] bytes = Files.readAllBytes(inputFile.toPath());
 
             // Try vector/container formats first, fall back to ImageIO for raster formats
-            BufferedImage img = EmbeddedFileExtractor.decodeMetafile(bytes, ct);
+            BufferedImage img = null;
+            if ("image/svg+xml".equals(ct)) {
+                try {
+                    var png = new java.io.ByteArrayOutputStream();
+                    EmbeddedFileExtractor.newSecureSvgTranscoder().transcode(
+                        new org.apache.batik.transcoder.TranscoderInput(new java.io.ByteArrayInputStream(bytes)),
+                        new org.apache.batik.transcoder.TranscoderOutput(png));
+                    byte[] data = png.toByteArray();
+                    img = ImageIO.read(new java.io.ByteArrayInputStream(data));
+                    if (img != null) Files.write(outDir.resolve("render.png"), data);
+                } catch (Exception e) {
+                    LOG.fine("SVG render unavailable: " + e.getMessage());
+                }
+            }
+            if (img == null) img = EmbeddedFileExtractor.decodeMetafile(bytes, ct);
             if (img == null) {
                 img = ImageIO.read(new ByteArrayInputStream(bytes));
             }
@@ -505,7 +519,7 @@ public final class Main {
 
             // Update root entry with hasThumbnail=true.
             // phash/colorhash are computed by the Tika fork (trySvgOcr, tryHeifOcr, etc.)
-            // from the full-resolution rasterization — not derived from the thumbnail.
+            // from its own bounded rasterization — not derived from the thumbnail.
             EntryResult updated = new EntryResult(
                 rootEntry.path(), rootEntry.parentPath(), rootEntry.depth(), rootEntry.contentType(),
                 rootEntry.sizeBytes(), rootEntry.sha256(), rootEntry.md5(), rootEntry.sha1(),

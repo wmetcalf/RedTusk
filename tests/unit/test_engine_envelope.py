@@ -413,3 +413,18 @@ def test_detonate_clamps_out_of_range_entry_depth(tmp_path: Path,
     out = tmp_path / "out"
     out.mkdir()
     conform(RedTuskEngine().detonate(inp, out, Limits(timeout_s=10)), out)  # must NOT raise
+
+
+def test_root_svg_render_is_distinct_from_thumbnail_and_embedded_files(tmp_path: Path) -> None:
+    from redtusk.engine import _infer_artifact_kind, _reconstruct_rmeta_artifact_paths
+
+    root = tmp_path / "rmeta"
+    root.mkdir()
+    entries = [{"path": "/", "has_thumbnail": True}]
+    (root / "thumbnail.jpg").touch()
+    assert _reconstruct_rmeta_artifact_paths(tmp_path, root, entries) == ["rmeta/thumbnail.jpg"]
+    (root / "render.png").touch()
+    paths = _reconstruct_rmeta_artifact_paths(tmp_path, root, entries)
+    assert paths == ["rmeta/render.png", "rmeta/thumbnail.jpg"]
+    assert [_infer_artifact_kind(p) for p in paths] == ["image", "thumbnail"]
+    assert _infer_artifact_kind("rmeta/embedded/render.png") == "embedded_file"

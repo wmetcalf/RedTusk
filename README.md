@@ -498,7 +498,7 @@ All job and sync endpoints accept these overrides:
 |---|---|---|
 | `enable_qr` | `true` | QR/barcode scanning |
 | `enable_ocr` | `false` | Tesseract OCR on image entries |
-| `enable_thumbnails` | `true` | Generate JPEG thumbnails |
+| `enable_thumbnails` | `true` | Generate JPEG thumbnails and a native-size PNG for eligible root SVGs |
 | `max_recursion_depth` | `10` | Max embedding depth (1–50) |
 | `max_embedded_entries` | `5000` | Max entries extracted (1–10000) |
 
@@ -851,3 +851,9 @@ RedTusk/
     ├── specs/               Architecture and design specs
     └── plans/               Implementation plans
 ```
+
+### Static SVG render
+
+Worker format 3 adds a single `image` artifact at `rmeta/render.png` for a top-level SVG when thumbnails are enabled. Batik renders with scripts and external resources blocked. The JPEG preview stays capped at 256 pixels on its longest edge. Use the PNG for visual matching and verify it against the signed artifact manifest.
+
+The SVG must fit the existing 2 MiB input limit. The PNG uses the intrinsic Batik dimensions up to 8192 pixels per side and 8 million pixels total. A larger raster can still produce a JPEG preview. Missing PNGs indicate that the render is unavailable. Rebuild worker checkpoints when upgrading from format 2.

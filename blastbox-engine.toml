@@ -54,6 +54,14 @@ description = "256px JPEG thumbnail of an embedded image, at embedded/thumbnails
 
 [[artifacts]]
 id = "*"
+path = "rmeta/render.png"
+kind = "image"
+max_count = 1
+role = "svg_render"
+description = "Static root SVG raster at native size with thumbnails enabled. Maximum 2 MiB input, 8192 px per side and 8 million pixels. No scripts or external resources."
+
+[[artifacts]]
+id = "*"
 path = "rmeta/thumbnail.jpg"
 kind = "thumbnail"
 max_count = 1

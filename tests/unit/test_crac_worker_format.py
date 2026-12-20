@@ -38,7 +38,7 @@ def test_java_and_python_agree_on_the_worker_format() -> None:
     assert int(m.group(1)) == eng._WORKER_FORMAT
 
 
-@pytest.mark.parametrize("fmt", [None, "", "1", "garbage", str(eng._WORKER_FORMAT + 1)])
+@pytest.mark.parametrize("fmt", [None, "", "1", "2", "garbage", str(eng._WORKER_FORMAT + 1)])
 def test_restore_refuses_a_checkpoint_from_another_worker_format(
     fmt: str | None, tmp_path: Path
 ) -> None:

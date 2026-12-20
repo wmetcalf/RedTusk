@@ -435,7 +435,7 @@ _CRAC_BASE64_OFF_MARKER = "redtusk-base64-intrinsics-off"
 # checkpoint whose record is missing (baked before the engine output contract, #64) or names
 # another format is never restored. Bump both constants together whenever the worker's output
 # layout changes in a way this engine depends on.
-_WORKER_FORMAT = 2
+_WORKER_FORMAT = 3
 _CRAC_WORKER_FORMAT_MARKER = "redtusk-worker-format"
 
 
@@ -1369,6 +1369,7 @@ def _reconstruct_rmeta_artifact_paths(
     for e in entries:
         ep = e.get("path") or ""
         if not ep.lstrip("/"):
+            cands.append(rmeta_dir / "render.png")
             # The root entry's thumbnail (Main.tryGenerateRootThumbnail) is rmeta/thumbnail.jpg.
             if e.get("has_thumbnail"):
                 cands.append(rmeta_dir / "thumbnail.jpg")
@@ -1432,6 +1433,8 @@ def _infer_artifact_kind(rel_path: str, known_embedded: frozenset[str] = frozens
     """
     if rel_path in known_embedded:
         return "embedded_file"
+    if rel_path == "rmeta/render.png":
+        return "image"
     if rel_path == "rmeta/thumbnail.jpg":
         return "thumbnail"
     if rel_path.startswith("rmeta/embedded/thumbnails/") and rel_path.endswith(".jpg"):

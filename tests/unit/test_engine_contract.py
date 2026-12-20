@@ -42,7 +42,7 @@ def test_contract_kinds_are_ones_the_engine_can_declare() -> None:
     # _infer_artifact_kind sees "rmeta/..." paths and keys on the layout role.
     reachable = {_infer_artifact_kind(p) for p in (
         "rmeta/embedded/a.bin", "rmeta/embedded/a.jpg", "rmeta/embedded/a.txt",
-        "rmeta/thumbnail.jpg", "rmeta/embedded/thumbnails/a.png.jpg")}
+        "rmeta/render.png", "rmeta/thumbnail.jpg", "rmeta/embedded/thumbnails/a.png.jpg")}
     assert {a.kind for a in _contract().artifacts} <= reachable
 
 

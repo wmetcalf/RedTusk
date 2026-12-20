@@ -363,6 +363,17 @@ public final class EmbeddedFileExtractor {
         org.apache.batik.transcoder.image.PNGTranscoder transcoder =
             new org.apache.batik.transcoder.image.PNGTranscoder() {
                 @Override
+                protected void setImageSize(float w, float h) {
+                    super.setImageSize(w, h);
+                    // Bound the raster before Batik allocates it. Never silently
+                    // substitute a downscaled image for the native-size render.
+                    if (!(width > 0 && height > 0 && width <= 8192 && height <= 8192
+                            && Math.ceil(width) * Math.ceil(height) <= 8_000_000)) {
+                        throw new IllegalArgumentException("SVG raster exceeds pixel budget");
+                    }
+                }
+
+                @Override
                 protected org.apache.batik.bridge.UserAgent createUserAgent() {
                     // UserAgentAdapter is the public, version-stable UserAgent
                     // base. Its defaults allow (relaxed) external resources and
