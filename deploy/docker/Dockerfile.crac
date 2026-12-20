@@ -59,7 +59,7 @@ RUN git clone --branch 4.0-upstream-office-links \
 RUN cd /src/tika && \
     sed -i '/^[[:space:]]*#/d;/^[[:space:]]*$/d' .mvn/maven.config 2>/dev/null || true && \
     rm -f .mvn/extensions.xml && \
-    mvn install -DskipTests -pl '!tika-grpc' -q
+    mvn install -DskipTests -pl :tika-annotation-processor,:tika-parsers-standard-package,:tika-langdetect-optimaize -am -q
 
 # ── Stage 1: build worker JAR + JNI libs ──────────────────────────────────────
 FROM eclipse-temurin:25-jdk-jammy AS build

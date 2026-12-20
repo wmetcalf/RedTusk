@@ -106,7 +106,8 @@ RUN set -eu; \
     printf '%s\n' "$prov" > /etc/tika-source-provenance; \
     echo "tika source provenance: $prov"
 
-# Build all modules except gRPC (which needs protoc; not needed for worker).
+# Build the worker dependencies and their reactor prerequisites. The standalone
+# worker does not use the OSGi bundle, servers or gRPC distribution.
 # Pre-flight: strip '#' comments from maven.config (apt Maven rejects them),
 # and remove .mvn/extensions.xml (nisse extension is incompatible with apt Maven).
 RUN cd /src/tika && \
@@ -114,7 +115,7 @@ RUN cd /src/tika && \
     rm -f .mvn/extensions.xml && \
     mvn install \
         -DskipTests \
-        -pl '!tika-grpc' \
+        -pl :tika-annotation-processor,:tika-parsers-standard-package,:tika-langdetect-optimaize -am \
         -q
 # JARs installed to /root/.m2/repository/org/apache/tika/
 

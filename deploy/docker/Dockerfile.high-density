@@ -58,7 +58,7 @@ RUN cd /src/tika && \
     rm -f .mvn/extensions.xml && \
     mvn install \
         -DskipTests \
-        -pl '!tika-grpc' \
+        -pl :tika-annotation-processor,:tika-parsers-standard-package,:tika-langdetect-optimaize -am \
         -q
 
 # ── Stage 1: Build — compile fat JAR and JNI native libraries ─────────────────
